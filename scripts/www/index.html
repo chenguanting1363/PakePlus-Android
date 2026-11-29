@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2e9">
+  <meta name="description" content="词光：轻量、离线可用的英语背单词网页，内置 8500+ 大学英语四六级词条，支持生词本、错词本与自定义词库导入。">
+  <title>词光 · 轻量背单词</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23236b57'/%3E%3Cpath d='M20 22h24M20 32h18M20 42h12' stroke='%23f7f2e7' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='45' cy='43' r='6' fill='%23e6bd6b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" aria-label="词光，轻量背单词">
+        <span class="brand-mark" aria-hidden="true">词</span>
+        <div class="brand-copy">
+          <h1 class="brand-title">词光</h1>
+          <small>轻量背单词</small>
+        </div>
+      </div>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" title="开启或关闭发音">
+        <span class="sound-icon" aria-hidden="true">
+          <svg class="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+          </svg>
+          <svg class="sound-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+            <path d="m16 9 5 6m0-6-5 6"></path>
+          </svg>
+        </span>
+        <span id="soundLabel">发音开</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="主导航">
+    <div class="tabbar-inner">
+      <button class="tab is-active" type="button" data-view="study" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8.5 4.5 6 4.5H3v14h3c2.5 0 4.5.5 6 2 1.5-1.5 3.5-2 6-2h3v-14h-3c-2.5 0-4.5.5-6 2Z"></path><path d="M12 6.5v14"></path></svg>
+        <span>学习</span>
+      </button>
+      <button class="tab" type="button" data-view="test">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"></rect><path d="m7.5 12 3 3 6-6"></path></svg>
+        <span>测试</span>
+      </button>
+      <button class="tab" type="button" data-view="book">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5h12a1 1 0 0 1 1 1V21l-7-4-7 4V5.5a1 1 0 0 1 1-1Z"></path></svg>
+        <span>生词本</span>
+        <b class="tab-badge" id="bookBadge">0</b>
+      </button>
+      <button class="tab" type="button" data-view="wrong">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"></path><path d="m9 9 6 6m0-6-6 6"></path></svg>
+        <span>错词本</span>
+        <b class="tab-badge tab-badge-warm" id="wrongBadge">0</b>
+      </button>
+      <button class="tab" type="button" data-view="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5"></path><path d="m3 16 9 5 9-5"></path></svg>
+        <span>词库</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main" id="main">
+    <!-- 学习 -->
+    <section class="view is-active" id="view-study" data-view-panel="study">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">FLASHCARDS</p>
+          <h2>先回想，再揭晓</h2>
+        </div>
+        <button class="text-btn" id="reshuffleBtn" type="button">换一轮</button>
+      </div>
+
+      <div class="deck-picker" id="studyDecks" aria-label="选择学习词库">
+        <button class="deck-btn is-active" type="button" data-study-deck="cet4"><span>四级</span><b data-deck-count="cet4">0</b></button>
+        <button class="deck-btn" type="button" data-study-deck="cet6"><span>六级</span><b data-deck-count="cet6">0</b></button>
+        <button class="deck-btn" type="button" data-study-deck="custom"><span>我的词库</span><b data-deck-count="custom">0</b></button>
+        <button class="deck-btn" type="button" data-study-deck="book"><span>生词本</span><b data-deck-count="book">0</b></button>
+        <button class="deck-btn" type="button" data-study-deck="wrong"><span>错词本</span><b data-deck-count="wrong">0</b></button>
+      </div>
+
+      <div class="study-status" id="studyStatus">
+        <span id="studyProgressLabel">第 1 / 1 个</span>
+        <div class="progress-track" id="studyProgress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="studyProgressFill"></span>
+        </div>
+        <span id="studySessionStats">认识 0 · 不认识 0</span>
+      </div>
+
+      <article class="flashcard" id="flashcard">
+        <div class="card-top">
+          <span class="deck-tag" id="cardDeckTag">CET-4 核心词</span>
+          <button class="icon-btn speak-btn" id="studySpeakBtn" type="button" aria-label="朗读单词">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+          </button>
+        </div>
+        <div class="word-wrap">
+          <h3 class="word" id="studyWord">abandon</h3>
+          <p class="phonetic" id="studyPhonetic">/əˈbændən/</p>
+        </div>
+        <p class="recall-hint" id="recallHint">先在心里回想它的意思，再选择</p>
+        <div class="answer" id="studyAnswer" hidden>
+          <div class="answer-divider"></div>
+          <p class="meaning" id="studyMeaning"></p>
+          <div class="example-box">
+            <p class="example-label">例句</p>
+            <p class="example-en" id="studyExample"></p>
+            <p class="example-zh" id="studyExampleZh"></p>
+          </div>
+          <p class="result-note" id="studyResultNote"></p>
+        </div>
+      </article>
+
+      <div class="study-actions" id="studyActions">
+        <button class="btn btn-unknown" id="unknownBtn" type="button"><span>不认识</span><kbd>1</kbd></button>
+        <button class="btn btn-known" id="knownBtn" type="button"><span>认识</span><kbd>2</kbd></button>
+      </div>
+      <button class="btn-next" id="nextBtn" type="button" hidden>下一个 <span aria-hidden="true">→</span></button>
+      <p class="shortcut-hint" id="studyHintText">快捷键：1 不认识 · 2 认识 · 揭晓后按 Enter 继续</p>
+
+      <div class="empty-state" id="studyEmpty" hidden></div>
+      <div class="done-panel" id="studyDone" hidden></div>
+    </section>
+
+    <!-- 测试 -->
+    <section class="view" id="view-test" data-view-panel="test" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">QUIZ</p>
+          <h2>四选一，检验记忆</h2>
+        </div>
+        <button class="text-btn" id="exitTestBtn" type="button" hidden>退出测试</button>
+      </div>
+
+      <div id="testSetup">
+        <div class="setup-panel">
+          <div class="setup-group">
+            <span class="setup-label">选择词库</span>
+            <div class="deck-picker" id="testDecks" aria-label="选择测试词库">
+              <button class="deck-btn is-active" type="button" data-test-deck="cet4"><span>四级</span><b data-deck-count="cet4">0</b></button>
+              <button class="deck-btn" type="button" data-test-deck="cet6"><span>六级</span><b data-deck-count="cet6">0</b></button>
+              <button class="deck-btn" type="button" data-test-deck="custom"><span>我的词库</span><b data-deck-count="custom">0</b></button>
+              <button class="deck-btn" type="button" data-test-deck="book"><span>生词本</span><b data-deck-count="book">0</b></button>
+              <button class="deck-btn" type="button" data-test-deck="wrong"><span>错词本</span><b data-deck-count="wrong">0</b></button>
+            </div>
+          </div>
+
+          <div class="setup-group setup-group-row">
+            <span class="setup-label">题目数量</span>
+            <div class="count-picker" id="testCountPicker" aria-label="选择题目数量">
+              <button class="count-btn" type="button" data-test-count="10" aria-pressed="true">10 题</button>
+              <button class="count-btn" type="button" data-test-count="20" aria-pressed="false">20 题</button>
+              <button class="count-btn" type="button" data-test-count="50" aria-pressed="false">50 题</button>
+            </div>
+          </div>
+
+          <p class="setup-note" id="testPoolNote">测试为英译中四选一，答错的单词会自动进入错词本。</p>
+          <button class="btn-primary" id="startTestBtn" type="button">开始测试</button>
+        </div>
+      </div>
+
+      <div id="testPlay" hidden>
+        <div class="study-status">
+          <span id="testProgressLabel">第 1 / 10 题</span>
+          <div class="progress-track" id="testProgress" role="progressbar" aria-label="测试进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="testProgressFill"></span>
+          </div>
+          <span id="testScoreLabel">答对 0 题</span>
+        </div>
+
+        <article class="quiz-card">
+          <div class="card-top">
+            <span class="deck-tag" id="testTag">CET-4 核心词</span>
+            <button class="icon-btn speak-btn" id="testSpeakBtn" type="button" aria-label="朗读单词">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+            </button>
+          </div>
+          <h3 class="quiz-word" id="testWord">abandon</h3>
+          <p class="phonetic" id="testPhonetic">/əˈbændən/</p>
+          <div class="choices" id="testChoices" role="group" aria-label="答案选项"></div>
+        </article>
+
+        <div class="feedback" id="testFeedback" hidden>
+          <p class="feedback-title" id="testFeedbackTitle"></p>
+          <p class="feedback-meaning" id="testFeedbackMeaning"></p>
+          <p class="feedback-example" id="testFeedbackExample"></p>
+          <p class="feedback-example-zh" id="testFeedbackExampleZh"></p>
+        </div>
+        <button class="btn-next" id="testNextBtn" type="button" hidden>下一题 <span aria-hidden="true">→</span></button>
+      </div>
+
+      <div id="testResult" hidden></div>
+    </section>
+
+    <!-- 生词本 -->
+    <section class="view" id="view-book" data-view-panel="book" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">NEW WORDS</p>
+          <h2>生词本</h2>
+        </div>
+        <div class="head-actions">
+          <button class="text-btn" id="bookStartBtn" type="button">开始复习</button>
+          <button class="text-btn" id="bookTestBtn" type="button">测试</button>
+          <button class="text-btn danger" id="bookClearBtn" type="button">清空</button>
+        </div>
+      </div>
+      <p class="section-desc">学习时点“不认识”的单词会自动收进这里。<span id="bookCountText"></span></p>
+      <div class="word-list" id="bookList"></div>
+      <div class="empty-state" id="bookEmpty" hidden></div>
+    </section>
+
+    <!-- 错词本 -->
+    <section class="view" id="view-wrong" data-view-panel="wrong" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">MISTAKES</p>
+          <h2>错词本</h2>
+        </div>
+        <div class="head-actions">
+          <button class="text-btn" id="wrongStartBtn" type="button">开始复习</button>
+          <button class="text-btn" id="wrongTestBtn" type="button">测试</button>
+          <button class="text-btn danger" id="wrongClearBtn" type="button">清空</button>
+        </div>
+      </div>
+      <p class="section-desc">测试中答错的单词会自动收进这里。<span id="wrongCountText"></span></p>
+      <div class="word-list" id="wrongList"></div>
+      <div class="empty-state" id="wrongEmpty" hidden></div>
+    </section>
+
+    <!-- 词库 -->
+    <section class="view" id="view-library" data-view-panel="library" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">LIBRARY</p>
+          <h2>词库与导入</h2>
+        </div>
+      </div>
+
+      <div class="bank-grid">
+        <article class="bank-card bank-card-green">
+          <span class="bank-kicker">CET-4</span>
+          <strong id="countCet4">0</strong>
+          <p>四级词库 · 去重词条</p>
+        </article>
+        <article class="bank-card bank-card-blue">
+          <span class="bank-kicker">CET-6</span>
+          <strong id="countCet6">0</strong>
+          <p>六级词库 · 去重词条</p>
+        </article>
+        <article class="bank-card bank-card-gold">
+          <span class="bank-kicker">MINE</span>
+          <strong id="countCustom">0</strong>
+          <p>我的导入词库</p>
+        </article>
+      </div>
+
+      <div class="import-panel">
+        <div class="import-intro">
+          <h3>导入自己的词表</h3>
+          <p>支持 JSON、CSV、TXT。单词和中文释义为必填，音标、例句可选。可一次导入多个文件。</p>
+        </div>
+
+        <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="选择或拖入词库文件">
+          <span class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"></path></svg>
+          </span>
+          <strong>点击选择文件，或拖到这里</strong>
+          <span>JSON / CSV / TXT · 单个文件建议小于 4 MB</span>
+        </div>
+        <input type="file" id="fileInput" accept=".json,.csv,.txt,application/json,text/csv,text/plain" multiple hidden>
+
+        <div class="import-actions">
+          <button class="text-btn" type="button" data-action="download-json-template">下载 JSON 模板</button>
+          <button class="text-btn" type="button" data-action="download-csv-template">下载 CSV 模板</button>
+          <button class="text-btn" type="button" data-action="export-custom">导出我的词库</button>
+          <button class="text-btn danger" type="button" data-action="clear-custom">清空我的词库</button>
+        </div>
+
+        <div class="import-report" id="importReport" hidden></div>
+
+        <details class="format-help">
+          <summary>导入格式说明</summary>
+          <div class="format-body">
+            <p><b>JSON</b>：对象数组，也接受 <code>{"words": [...]}</code> 或 <code>{"data": [...]}</code>。</p>
+            <pre><code>[
+  {
+    "word": "example",
+    "phonetic": "/ɪɡˈzæmpəl/",
+    "meaning": "n. 例子；榜样",
+    "example": "This is a good example.",
+    "exampleZh": "这是一个好例子。"
+  }
+]</code></pre>
+            <p><b>CSV</b>：首行为列名，或按下列顺序排列。</p>
+            <pre><code>word,phonetic,meaning,example,exampleZh
+example,/ɪɡˈzæmpəl/,n. 例子；榜样,This is a good example.,这是一个好例子。</code></pre>
+            <p><b>TXT</b>：每行一个单词，字段用 <code>|</code> 或 Tab 分隔，顺序同上；也支持 <code>word - 释义</code> 的极简写法。</p>
+            <pre><code>example | /ɪɡˈzæmpəl/ | n. 例子；榜样 | This is a good example. | 这是一个好例子。
+example - n. 例子；榜样</code></pre>
+            <p class="format-tip">字段别名：<code>en / english / 单词</code>、<code>zh / chinese / translation / 释义</code>、<code>ipa / pronunciation / 音标</code>、<code>sentence / 例句</code>。</p>
+          </div>
+        </details>
+      </div>
+
+      <p class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"></path><path d="M12 8v5m0 3h.01"></path></svg>
+        所有词库和学习记录只保存在当前浏览器的 localStorage 中，不会上传到服务器。
+      </p>
+      <p class="source-note">
+        词库数据来自 <a href="https://github.com/KyleBing/english-vocabulary" target="_blank" rel="noopener noreferrer">KyleBing/english-vocabulary</a>，使用 BSD-3-Clause 许可。
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>词光 · 本地存储 · 发音由浏览器语音合成提供</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="sr-only" id="srLive" aria-live="polite"></p>
+
+  <dialog class="confirm-dialog" id="confirmDialog">
+    <div class="dialog-body">
+      <h2 id="confirmTitle">确认操作</h2>
+      <p id="confirmMessage"></p>
+      <div class="dialog-actions">
+        <button class="text-btn" id="confirmCancel" type="button">取消</button>
+        <button class="btn-danger" id="confirmOk" type="button">确定</button>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div class="noscript">这个词库需要启用 JavaScript 才能使用。</div>
+  </noscript>
+
+  <script src="words-cet4.js"></script>
+  <script src="words-cet6.js"></script>
+  <script src="words-kb-cet4.js"></script>
+  <script src="words-kb-cet6.js"></script>
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
